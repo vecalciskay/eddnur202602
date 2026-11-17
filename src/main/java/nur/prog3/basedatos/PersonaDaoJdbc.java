@@ -7,23 +7,23 @@ import java.sql.*;
 
 public class PersonaDaoJdbc implements PersonaDAO {
 
-    private final DataSource dataSource; // o un proveedor de conexiones
+    public PersonaDaoJdbc() {
 
-    public PersonaDaoJdbc(DataSource dataSource) {
-        this.dataSource = dataSource;
     }
 
     @Override
     public ListaDoble<Persona> listarTodas() {
         ListaDoble<Persona> personas = new ListaDoble<>();
-        String sql = "SELECT id, altura, nombre FROM personas";
+        String sql = "SELECT id, altura, nombre FROM personas ORDER BY nombre";
 
-        try (Connection con = dataSource.getConnection();
+        Conexion miConexion = Conexion.getInstancia();
+        try (Connection con = miConexion.getConexionABd();
              PreparedStatement ps = con.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
 
             while (rs.next()) {
-                personas.insertar(new Persona(rs.getInt("id"), rs.getFloat("altura"), rs.getString("nombre")));
+                Persona p = mapear(rs);
+                personas.adicionar(p);
             }
         } catch (SQLException e) {
             throw new RuntimeException("Error al listar personas", e);
@@ -35,7 +35,8 @@ public class PersonaDaoJdbc implements PersonaDAO {
     public Persona buscarPorId(int id) {
         String sql = "SELECT id, altura, nombre FROM personas WHERE id = ?";
 
-        try (Connection con = dataSource.getConnection();
+        Conexion miConexion = Conexion.getInstancia();
+        try (Connection con = miConexion.getConexionABd();
              PreparedStatement ps = con.prepareStatement(sql)) {
 
             ps.setInt(1, id);
@@ -73,7 +74,8 @@ public class PersonaDaoJdbc implements PersonaDAO {
     public void eliminar(int id) {
         String sql = "DELETE FROM personas WHERE id = ?";
 
-        try (Connection con = dataSource.getConnection();
+        Conexion miConexion = Conexion.getInstancia();
+        try (Connection con = miConexion.getConexionABd();
              PreparedStatement ps = con.prepareStatement(sql)) {
 
             ps.setInt(1, id);
@@ -89,7 +91,9 @@ public class PersonaDaoJdbc implements PersonaDAO {
     private Persona insertar(float altura, String nombre) {
         String sql = "INSERT INTO personas (altura, nombre) VALUES (?, ?)";
         Persona resultado = null;
-        try (Connection con = dataSource.getConnection();
+
+        Conexion miConexion = Conexion.getInstancia();
+        try (Connection con = miConexion.getConexionABd();
              PreparedStatement ps = con.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
 
             ps.setFloat(1, altura);
@@ -111,7 +115,8 @@ public class PersonaDaoJdbc implements PersonaDAO {
     private void actualizar(Persona persona) {
         String sql = "UPDATE personas SET altura = ?, nombre = ? WHERE id = ?";
 
-        try (Connection con = dataSource.getConnection();
+        Conexion miConexion = Conexion.getInstancia();
+        try (Connection con = miConexion.getConexionABd();
              PreparedStatement ps = con.prepareStatement(sql)) {
 
             ps.setFloat(1, persona.getAltura());

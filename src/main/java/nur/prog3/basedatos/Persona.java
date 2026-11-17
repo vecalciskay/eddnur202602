@@ -1,5 +1,11 @@
 package nur.prog3.basedatos;
 
+/**
+ * Este es el transfer object. DTO
+ * Data Transfer Object
+ * Corresponde a una tupla de la tabla personas
+ * Fijarse que la clase es singular y la tabla plural
+ */
 public class Persona {
     private int id;
     private float altura;

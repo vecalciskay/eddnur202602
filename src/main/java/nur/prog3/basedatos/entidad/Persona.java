@@ -1,4 +1,4 @@
-package nur.prog3.basedatos;
+package nur.prog3.basedatos.entidad;
 
 /**
  * Este es el transfer object. DTO

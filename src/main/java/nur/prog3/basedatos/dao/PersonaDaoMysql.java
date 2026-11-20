@@ -1,23 +1,29 @@
-package nur.prog3.basedatos;
+package nur.prog3.basedatos.dao;
 
+import nur.prog3.basedatos.conexion.Conexion;
+import nur.prog3.basedatos.entidad.Persona;
 import nur.prog3.listas.ListaDoble;
 
-import javax.sql.DataSource;
 import java.sql.*;
 
-public class PersonaDaoJdbc implements PersonaDAO {
+public class PersonaDaoMysql implements PersonaDao {
 
-    public PersonaDaoJdbc() {
+    public PersonaDaoMysql() {
 
     }
 
     @Override
-    public ListaDoble<Persona> listarTodas() {
+    public ListaDoble<Persona> listar() {
         ListaDoble<Persona> personas = new ListaDoble<>();
         String sql = "SELECT id, altura, nombre FROM personas ORDER BY nombre";
 
-        Conexion miConexion = Conexion.getInstancia();
-        try (Connection con = miConexion.getConexionABd();
+        Conexion miConexion = null;
+        try {
+            miConexion = Conexion.getInstancia();
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+        try (Connection con = miConexion.getDataSource().getConnection();
              PreparedStatement ps = con.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
 
@@ -35,8 +41,13 @@ public class PersonaDaoJdbc implements PersonaDAO {
     public Persona buscarPorId(int id) {
         String sql = "SELECT id, altura, nombre FROM personas WHERE id = ?";
 
-        Conexion miConexion = Conexion.getInstancia();
-        try (Connection con = miConexion.getConexionABd();
+        Conexion miConexion = null;
+        try {
+            miConexion = Conexion.getInstancia();
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+        try (Connection con = miConexion.getDataSource().getConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
 
             ps.setInt(1, id);
@@ -74,8 +85,13 @@ public class PersonaDaoJdbc implements PersonaDAO {
     public void eliminar(int id) {
         String sql = "DELETE FROM personas WHERE id = ?";
 
-        Conexion miConexion = Conexion.getInstancia();
-        try (Connection con = miConexion.getConexionABd();
+        Conexion miConexion = null;
+        try {
+            miConexion = Conexion.getInstancia();
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+        try (Connection con = miConexion.getDataSource().getConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
 
             ps.setInt(1, id);
@@ -92,8 +108,13 @@ public class PersonaDaoJdbc implements PersonaDAO {
         String sql = "INSERT INTO personas (altura, nombre) VALUES (?, ?)";
         Persona resultado = null;
 
-        Conexion miConexion = Conexion.getInstancia();
-        try (Connection con = miConexion.getConexionABd();
+        Conexion miConexion = null;
+        try {
+            miConexion = Conexion.getInstancia();
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+        try (Connection con = miConexion.getDataSource().getConnection();
              PreparedStatement ps = con.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
 
             ps.setFloat(1, altura);
@@ -115,8 +136,13 @@ public class PersonaDaoJdbc implements PersonaDAO {
     private void actualizar(Persona persona) {
         String sql = "UPDATE personas SET altura = ?, nombre = ? WHERE id = ?";
 
-        Conexion miConexion = Conexion.getInstancia();
-        try (Connection con = miConexion.getConexionABd();
+        Conexion miConexion = null;
+        try {
+            miConexion = Conexion.getInstancia();
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+        try (Connection con = miConexion.getDataSource().getConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
 
             ps.setFloat(1, persona.getAltura());

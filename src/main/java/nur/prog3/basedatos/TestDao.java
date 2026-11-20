@@ -1,12 +1,21 @@
 package nur.prog3.basedatos;
 
-import com.mysql.cj.jdbc.MysqlDataSource;
+import nur.prog3.basedatos.dao.ConstructorDao;
+import nur.prog3.basedatos.dao.ConstructorDaoMysql;
+import nur.prog3.basedatos.dao.PersonaDao;
 
 public class TestDao {
     public static void main(String[] args) {
 
-        PersonaDAO dao = new PersonaDaoJdbc();
-        dao.listarTodas().forEach(System.out::println);
+        /*
+        PersonaDao dao = new PersonaDaoMysql();
+        dao.listar().forEach(System.out::println);
+        */
+
+        ConstructorDao factory = ConstructorDao.getInstancia();
+        PersonaDao personaDao = factory.getPersonaDao();
+        personaDao.listar().forEach(System.out::println);
+
 
         //dao.eliminar(1);
         //System.out.println("Eliminado el 1");
